@@ -1,0 +1,71 @@
+# O Placa da aula 4, em .NET 10. Suba com ./subir.sh e abra http://localhost:8084
+# O mainframe é simulado (um serviço .NET: o CICS, o z/OS Connect, o z/OSMF e o JES); o "Db2" é um PostgreSQL; a fila é o RabbitMQ,
+# no lugar do IBM MQ (a licença da imagem de desenvolvedor da IBM é só para desenvolvimento e teste; veja o README).
+# A cópia de leitura é um segundo PostgreSQL, que o CDC mantém lendo o log (o WAL) do primeiro.
+# Na máquina, só o painel (8084), o z/OS Connect (18481), o z/OSMF (18482), a leitura pela cópia (18485) e a tela do RabbitMQ (18472)
+# ficam expostos.
+name: placa
+
+x-placa: &placa
+  image: placa-dotnet:local
+  build: .
+  environment: &ambiente { TZ: America/Sao_Paulo }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    # wal_level=logical: o log (WAL) passa a ter o bastante para a decodificação lógica, que é o que o CDC lê
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4"]
+    environment: { POSTGRES_USER: placa, POSTGRES_PASSWORD: placa, POSTGRES_DB: placa }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "placa"], interval: 2s, retries: 30 }
+
+  copia:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: placa, POSTGRES_PASSWORD: placa, POSTGRES_DB: copia }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "placa"], interval: 2s, retries: 30 }
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment: { RABBITMQ_DEFAULT_USER: placa, RABBITMQ_DEFAULT_PASS: placa }
+    ports: [ "18472:15672" ]   # a tela do RabbitMQ (usuário e senha: placa), para mostrar as filas de verdade
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 3s, retries: 40 }
+
+  mainframe:
+    <<: *placa
+    command: ["dotnet", "/app/mainframe/Placa.Mainframe.dll"]
+    environment:
+      <<: *ambiente
+      BANCO: "Host=postgres;Username=placa;Password=placa;Database=placa"
+      FILA: "amqp://placa:placa@rabbitmq:5672"
+      ECV: "http://externos:18484"
+    ports: [ "18481:18481", "18482:18482" ]   # o z/OS Connect e o z/OSMF, para chamar à mão (Insomnia, curl)
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  externos:
+    <<: *placa
+    command: ["dotnet", "/app/externos/Placa.Externos.dll"]
+    environment: { <<: *ambiente, FILA: "amqp://placa:placa@rabbitmq:5672" }
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  cdc:
+    <<: *placa
+    command: ["dotnet", "/app/cdc/Placa.Cdc.dll"]
+    environment:
+      <<: *ambiente
+      BANCO: "Host=postgres;Username=placa;Password=placa;Database=placa"
+      COPIA: "Host=copia;Username=placa;Password=placa;Database=copia"
+      CDC_ATRASO_MS: "3000"     # o quanto a cópia fica atrás do "Db2" (o painel mostra)
+    ports: [ "18485:18485" ]   # a leitura do app pela cópia: GET /app/v1/veiculos/{placa}
+    depends_on:
+      postgres: { condition: service_healthy }
+      copia: { condition: service_healthy }
+      mainframe: { condition: service_started }   # o mainframe cria as tabelas e carrega a massa
+
+  painel:
+    <<: *placa
+    command: ["dotnet", "/app/painel/Placa.Painel.dll"]
+    ports: [ "8084:8084" ]
+    depends_on: [ mainframe, externos, cdc ]

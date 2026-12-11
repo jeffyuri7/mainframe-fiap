@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    O que as peças do Placa usam por baixo: o JSON, o EBCDIC e o decimal compactado (COMP-3), o copybook (o leiaute do registro,
+    que vira o mapeamento para JSON e o OpenAPI), a massa de dados, e duas peças em duas versões: o "Db2" (PostgreSQL pelo Npgsql
+    com Dapper, ou em memória) e a fila (RabbitMQ, no lugar do IBM MQ, ou em memória). A versão em memória é a do plano B.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.1.2" />
+    <EmbeddedResource Include="copybooks/*.cpy" LogicalName="%(Filename).cpy" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Placa.Tests" />
+  </ItemGroup>
+</Project>

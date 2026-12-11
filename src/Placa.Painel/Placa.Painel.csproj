@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    O painel da demonstração: faz o papel de quem está fora do mainframe (o app do cidadão, a polícia, o orquestrador do lote e
+    as prefeituras), mede de fora e liga as decisões por botões. A página (painel.html) vai dentro do executável.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Placa.Plataforma/Placa.Plataforma.csproj" />
+    <EmbeddedResource Include="painel.html" LogicalName="painel.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Placa.Tests" />
+    <InternalsVisibleTo Include="Placa.Local" />
+  </ItemGroup>
+</Project>

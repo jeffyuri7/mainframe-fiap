@@ -1,0 +1,493 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-03T00:00:00.000Z",
+  "__export_source": "aula-04 (preparado à mão)",
+  "resources": [
+    {
+      "_id": "wrk_placa",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Aula 4 · Placa: o mainframe por API",
+      "scope": "collection",
+      "description": "O mainframe simulado do Placa. Suba com ./subir.sh (ou ./local.sh). z/OS Connect em :18481 (as transações do CICS como API REST) z/OSMF em :18482 (a operação do mainframe por REST: data sets e jobs) e a leitura pela cópia em :18485 (o CDC, fora do mainframe)."
+    },
+    {
+      "_id": "env_placa",
+      "_type": "environment",
+      "parentId": "wrk_placa",
+      "name": "Base",
+      "data": {
+        "zosconnect": "http://localhost:18481",
+        "zosmf": "http://localhost:18482",
+        "jobid": "JOB00101",
+        "copia": "http://localhost:18485"
+      }
+    },
+    {
+      "_id": "fld_placa_1",
+      "_type": "request_group",
+      "parentId": "wrk_placa",
+      "name": "1 · z/OS Connect: o app fala com o mainframe",
+      "description": "A transação do CICS vira API REST; o JSON é gerado a partir do copybook (o contrato).",
+      "environment": {},
+      "metaSortKey": -999
+    },
+    {
+      "_id": "req_placa_1_1",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "1. O contrato: openapi.json",
+      "description": "O OpenAPI 3 gerado dos copybooks: os schemas saem dos campos PIC.",
+      "method": "GET",
+      "url": "{{ _.zosconnect }}/placa/openapi.json",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -999,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_1_2",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "2. O copybook DEB1",
+      "description": "O leiaute COBOL da COMMAREA da transação DEB1: 157 bytes, com OCCURS DEPENDING ON.",
+      "method": "GET",
+      "url": "{{ _.zosconnect }}/placa/copybooks/DEB1",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -998,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_1_3",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "3. Débitos da PLA1C21 (DEB1)",
+      "description": "O JSON gerado do copybook DEB1: o total é 1.600,95 (o crédito vem negativo, -87.3). Uma placa que não existe (PLA9Z99) dá 404.",
+      "method": "GET",
+      "url": "{{ _.zosconnect }}/placa/v1/veiculos/PLA1C21/debitos",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -997,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_1_4",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "4. Situação para a polícia (POL1)",
+      "description": "Durante o lote sem commit, pode demorar ou voltar 503 (SQLCODE −911, timeout de lock).",
+      "method": "GET",
+      "url": "{{ _.zosconnect }}/placa/v1/veiculos/PLA1C21/situacao",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -996,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_1_5",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "5. Licenciar, síncrono (LIC1)",
+      "description": "Ocupa uma tarefa do CICS enquanto roda (~250 ms de CPU).",
+      "method": "POST",
+      "url": "{{ _.zosconnect }}/placa/v1/licenciamentos",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"placa\": \"PLA1C21\",\n  \"exercicio\": 2027\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -995,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_1_6",
+      "_type": "request",
+      "parentId": "fld_placa_1",
+      "name": "6. Licenciar pela fila (202)",
+      "description": "Põe o pedido na fila PLACA.LICENCIAMENTO e responde 202 na hora; 2 leitores consomem no ritmo do mainframe.",
+      "method": "POST",
+      "url": "{{ _.zosconnect }}/placa/v1/pedidos-de-licenciamento",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"placa\": \"PLA1C21\",\n  \"exercicio\": 2027\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -994,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_placa_2",
+      "_type": "request_group",
+      "parentId": "wrk_placa",
+      "name": "2 · O mainframe chama para fora (API requester)",
+      "description": "A transferência (TRF1) chama a vistoria (ECV) por REST e pergunta ao cadastro nacional por fila (request-reply).",
+      "environment": {},
+      "metaSortKey": -998
+    },
+    {
+      "_id": "req_placa_2_1",
+      "_type": "request",
+      "parentId": "fld_placa_2",
+      "name": "1. Transferir (TRF1)",
+      "description": "Com a ECV lenta e sem timeout, a tarefa do CICS fica presa esperando. Com timeout curto: PENDENTE: VISTORIA NAO RESPONDEU.",
+      "method": "POST",
+      "url": "{{ _.zosconnect }}/placa/v1/transferencias",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"placa\": \"PLA1C21\",\n  \"cpf_comprador\": 12345678909\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -999,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_placa_3",
+      "_type": "request_group",
+      "parentId": "wrk_placa",
+      "name": "3 · z/OSMF: o mainframe por REST",
+      "description": "Todo pedido leva o header X-CSRF-ZOSMF-HEADER (qualquer valor). A autenticação não é simulada.",
+      "environment": {},
+      "metaSortKey": -997
+    },
+    {
+      "_id": "req_placa_3_1",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "1. Sem o header CSRF (403)",
+      "description": "Sem o X-CSRF-ZOSMF-HEADER, o z/OSMF recusa com 403 (IZUG846W).",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restfiles/ds?dslevel=PLACA.*",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -999,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_2",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "2. Listar os data sets",
+      "description": "O arquivo das prefeituras aparece depois que o painel o grava (aba Lote, Gravar o arquivo).",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restfiles/ds?dslevel=PLACA.*",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -998,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_3",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "3. Ler o arquivo das prefeituras",
+      "description": "Registros de 80 posições: header 0, 30.000 detalhes 1 e o trailer 9 (quantidade e soma).",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restfiles/ds/PLACA.MULTAS.D261202",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -997,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_4",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "4. Submeter o lote (COMMIT=500)",
+      "description": "Devolve 201 com o jobid: copie-o para a variável jobid do ambiente.",
+      "method": "PUT",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs",
+      "body": {
+        "mimeType": "text/plain",
+        "text": "//MULTAS   JOB (PLACA),'LOTE DAS MULTAS',CLASS=A,MSGCLASS=X\n//* O LOTE DAS MULTAS DAS 600 PREFEITURAS: VALIDA, APLICA E RESUME.\n//* O MESMO JCL QUE O PAINEL ENVIA (ABA LOTE). PARA RECOMECAR DEPOIS\n//* DO ABEND, ACRESCENTE ,RESTART=STEP020 NO CARTAO JOB.\n//* COMMIT=0: UM COMMIT SO, NO FIM; COMMIT=500: COMMIT E CHECKPOINT\n//* A CADA 500 REGISTROS.\n//STEP010  EXEC PGM=PLMVALID\n//ENTRADA  DD DSN=PLACA.MULTAS.D261202,DISP=SHR\n//SYSPRINT DD SYSOUT=*\n//STEP020  EXEC PGM=PLMAPLIC,PARM='COMMIT=500',COND=(4,LT)\n//ENTRADA  DD DSN=PLACA.MULTAS.D261202,DISP=SHR\n//SAIDA    DD DSN=PLACA.MULTAS.APLIC.D261202,DISP=(NEW,CATLG,DELETE),\n//            SPACE=(TRK,(50,10))\n//SYSPRINT DD SYSOUT=*\n//STEP030  EXEC PGM=PLMRELAT,COND=(4,LT)\n//SYSPRINT DD SYSOUT=*\n"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        },
+        {
+          "name": "Content-Type",
+          "value": "text/plain"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -996,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_5",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "5. Status do job",
+      "description": "INPUT → ACTIVE → OUTPUT; o retcode vem como CC 0000 ou ABEND SB37.",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs/MULTAS/{{ _.jobid }}",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -995,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_6",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "6. Jobs MULTAS",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs?prefix=MULTAS*",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -994,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_7",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "7. As saídas do spool",
+      "description": "JESMSGLG, JESJCL, JESYSMSG e o SYSPRINT de cada passo.",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs/MULTAS/{{ _.jobid }}/files",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -993,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_8",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "8. O log do job (JESMSGLG)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs/MULTAS/{{ _.jobid }}/files/2/records",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -992,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_9",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "9. O SYSPRINT do STEP020",
+      "description": "O primeiro SYSPRINT é o 102 (STEP010); no recomeço, o STEP020 é o 102.",
+      "method": "GET",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs/MULTAS/{{ _.jobid }}/files/103/records",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -991,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_3_10",
+      "_type": "request",
+      "parentId": "fld_placa_3",
+      "name": "10. Recomeçar do STEP020 (RESTART)",
+      "description": "Com COMMIT=500, continua depois do último checkpoint; com COMMIT=0, recomeça do zero.",
+      "method": "PUT",
+      "url": "{{ _.zosmf }}/zosmf/restjobs/jobs",
+      "body": {
+        "mimeType": "text/plain",
+        "text": "//MULTAS   JOB (PLACA),'LOTE DAS MULTAS',CLASS=A,MSGCLASS=X,RESTART=STEP020\n//* O LOTE DAS MULTAS DAS 600 PREFEITURAS: VALIDA, APLICA E RESUME.\n//* O MESMO JCL QUE O PAINEL ENVIA (ABA LOTE). PARA RECOMECAR DEPOIS\n//* DO ABEND, ACRESCENTE ,RESTART=STEP020 NO CARTAO JOB.\n//* COMMIT=0: UM COMMIT SO, NO FIM; COMMIT=500: COMMIT E CHECKPOINT\n//* A CADA 500 REGISTROS.\n//STEP010  EXEC PGM=PLMVALID\n//ENTRADA  DD DSN=PLACA.MULTAS.D261202,DISP=SHR\n//SYSPRINT DD SYSOUT=*\n//STEP020  EXEC PGM=PLMAPLIC,PARM='COMMIT=500',COND=(4,LT)\n//ENTRADA  DD DSN=PLACA.MULTAS.D261202,DISP=SHR\n//SAIDA    DD DSN=PLACA.MULTAS.APLIC.D261202,DISP=(NEW,CATLG,DELETE),\n//            SPACE=(TRK,(500,100))\n//SYSPRINT DD SYSOUT=*\n//STEP030  EXEC PGM=PLMRELAT,COND=(4,LT)\n//SYSPRINT DD SYSOUT=*\n"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "X-CSRF-ZOSMF-HEADER",
+          "value": "placa"
+        },
+        {
+          "name": "Content-Type",
+          "value": "text/plain"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -990,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "fld_placa_4",
+      "_type": "request_group",
+      "parentId": "wrk_placa",
+      "name": "4 · A cópia de leitura (CDC)",
+      "description": "Um segundo banco, fora do mainframe, que o CDC mantém lendo o log do Db2, alguns segundos atrás (3 s na demonstração, de propósito). O app lê os débitos por ela, sem ocupar o CICS. Para ver o atraso: 1 (2025), 2 (licencia pelo mainframe), 1 de novo logo em seguida (ainda 2025) e depois de 3 s (2026). Zerar tudo, no painel, volta a PLA0A04 para 2025.",
+      "environment": {},
+      "metaSortKey": -996
+    },
+    {
+      "_id": "req_placa_4_1",
+      "_type": "request",
+      "parentId": "fld_placa_4",
+      "name": "1. O veículo e os débitos, pela cópia",
+      "description": "Lido da cópia de leitura, não do CICS. O campo copia_atras_ms diz quanto a cópia está atrás do Db2 agora. A PLA0A04 está com o licenciamento atrasado (2025) até alguém licenciá-la.",
+      "method": "GET",
+      "url": "{{ _.copia }}/app/v1/veiculos/PLA0A04",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -999,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_4_5",
+      "_type": "request",
+      "parentId": "fld_placa_4",
+      "name": "2. Licenciar a PLA0A04 pelo mainframe (LIC1)",
+      "description": "A escrita vai ao mainframe, pelo z/OS Connect: o Db2 passa a dizer 2026 na hora. A cópia só chega 3 s depois: leia o 1 logo em seguida.",
+      "method": "POST",
+      "url": "{{ _.zosconnect }}/placa/v1/licenciamentos",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"placa\": \"PLA0A04\",\n  \"exercicio\": 2026\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -998.5,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_4_2",
+      "_type": "request",
+      "parentId": "fld_placa_4",
+      "name": "3. Os débitos da PLA1C21, pela cópia",
+      "description": "Os mesmos débitos da DEB1 (o total é 1.600,95, com o crédito de −87,30), lidos da cópia.",
+      "method": "GET",
+      "url": "{{ _.copia }}/app/v1/veiculos/PLA1C21",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -998,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_4_3",
+      "_type": "request",
+      "parentId": "fld_placa_4",
+      "name": "4. O estado do CDC",
+      "description": "De onde ele lê o log, quantas transações estão a caminho da cópia, há quanto tempo, e quantas já foram aplicadas.",
+      "method": "GET",
+      "url": "{{ _.copia }}/gestao/estado",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": -997,
+      "settingEncodeUrl": true
+    },
+    {
+      "_id": "req_placa_4_4",
+      "_type": "request",
+      "parentId": "fld_placa_4",
+      "name": "5. Mudar o atraso do CDC (10 s)",
+      "description": "O atraso que o CDC espera antes de aplicar cada transação na cópia. Volte para 3000 depois.",
+      "method": "POST",
+      "url": "{{ _.copia }}/gestao/atraso",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"ms\": 10000}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -996,
+      "settingEncodeUrl": true
+    }
+  ]
+}

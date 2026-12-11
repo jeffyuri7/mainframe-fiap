@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Plano B, sem Docker: o Placa inteiro num processo só, com o Db2, a fila e a cópia de leitura em memória. ./local.sh, e o painel abre em http://localhost:8084 -->
+  <ItemGroup>
+    <ProjectReference Include="../Placa.Plataforma/Placa.Plataforma.csproj" />
+    <ProjectReference Include="../Placa.Mainframe/Placa.Mainframe.csproj" />
+    <ProjectReference Include="../Placa.Externos/Placa.Externos.csproj" />
+    <ProjectReference Include="../Placa.Cdc/Placa.Cdc.csproj" />
+    <ProjectReference Include="../Placa.Painel/Placa.Painel.csproj" />
+  </ItemGroup>
+</Project>

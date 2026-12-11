@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    O CDC (change data capture) e a cópia de leitura: lê o log do "Db2" (no Docker, a decodificação lógica do WAL do PostgreSQL;
+    no plano B, o log do banco em memória) e aplica as transações numa cópia à parte, com um atraso configurável (CDC_ATRASO_MS,
+    3 s por padrão). O app do cidadão lê os débitos pela cópia, fora do CICS: GET /app/v1/veiculos/{placa}, na porta 18485.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Placa.Plataforma/Placa.Plataforma.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Placa.Tests" />
+    <InternalsVisibleTo Include="Placa.Local" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Placa.Cdc/Placa.Cdc.csproj" />
+    <Project Path="src/Placa.Externos/Placa.Externos.csproj" />
+    <Project Path="src/Placa.Local/Placa.Local.csproj" />
+    <Project Path="src/Placa.Mainframe/Placa.Mainframe.csproj" />
+    <Project Path="src/Placa.Painel/Placa.Painel.csproj" />
+    <Project Path="src/Placa.Plataforma/Placa.Plataforma.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Placa.Tests/Placa.Tests.csproj" />
+  </Folder>
+</Solution>

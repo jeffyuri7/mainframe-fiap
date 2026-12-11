@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Placa.Plataforma/Placa.Plataforma.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Placa.Tests" />
+    <InternalsVisibleTo Include="Placa.Local" />
+  </ItemGroup>
+</Project>

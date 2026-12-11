@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placa · painel</title>
+<style>
+:root{color-scheme:light;--navy:#0b2545;--hbtn:#13335c;--hbd:#2c4f7c;--hmut:#8fb8ec;--ac:#1d5fbf;--ink:#13202f;--mut:#5b6b7f;
+--bd:#c5d0de;--bd2:#93a3b8;--bg:#f2f5f9;--card:#fff;--btn:#fff;--linha:#eef2f7;--seta:#3d4f66;--zona:#f4f6fa;--mf:#eef1fb;--fila:#fbf5e9;--dcli:#e8ecf1;--dsub:#e4e0f6;--dporta:#fff;
+--ok:#1f8a4c;--okf:#e8f6ee;--am:#b7791f;--amf:#fff4d6;--er:#c62f3f;--erf:#fdecee;--roxo:#6b4fbb;--txt:#2f6fd6;--num:#1f8a4c;--pack:#c2410c;--mono:#33445a}
+:root[data-tema="escuro"]{color-scheme:dark;--navy:#0a111b;--hbtn:#17253a;--hbd:#2a3c55;--hmut:#7fa6d6;--ac:#5b9cf0;--ink:#e3eaf2;--mut:#93a4b8;
+--bd:#2a3746;--bd2:#45576c;--bg:#0e141b;--card:#161f2a;--btn:#1d2834;--linha:#223040;--seta:#9fb0c4;--zona:#121a24;--mf:#151b2e;--fila:#221d12;--dcli:#1e2733;--dsub:#262c4a;--dporta:#161f2a;
+--ok:#4ade80;--okf:#123323;--am:#f5b84a;--amf:#3a2e12;--er:#f87171;--erf:#3c1c21;--roxo:#a78bfa;--txt:#7fb0ff;--num:#4ade80;--pack:#fb923c;--mono:#b9c6d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;border-top:5px solid var(--ac)}
+header h1{font-size:19px;margin:0 8px 0 0}
+.grupo{display:flex;gap:4px;align-items:center}.grupo span{font-size:12px;color:var(--hmut);margin-right:2px}
+.badge{font-size:12px;background:var(--hbtn);border-radius:20px;padding:3px 10px;color:#cfe0f7}
+button{font:inherit;font-size:13px;border:1px solid var(--bd2);background:var(--btn);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--ac)} button:disabled{opacity:.5;cursor:wait}
+header button{background:var(--hbtn);color:#fff;border-color:var(--hbd)}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.perigo.on{background:var(--er);border-color:var(--er);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.card h2{font-size:13px;margin:0 0 6px;color:var(--ac);text-transform:uppercase;letter-spacing:.05em}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+svg{width:100%;height:auto;display:block}
+.graficos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.num{font-size:13px;color:var(--mut)} .num b{color:var(--ink);font-size:15px}
+.prob{border-top:1px solid var(--linha);padding:7px 0}
+.prob:first-of-type{border-top:0}
+.prob .t{font-weight:700;font-size:13px;margin-bottom:5px}
+.prob .t i{font-style:normal;color:var(--mut);font-weight:400}
+.linha{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.linha label{font-size:12px;color:var(--mut)}
+.sep{width:1px;height:22px;background:var(--linha);margin:0 2px}
+.abas{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.abas button{font-size:12px;padding:3px 9px}
+#resultado{font-size:13px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+td,th{padding:3px 5px;border-bottom:1px solid var(--linha);text-align:left;font-weight:400;vertical-align:top}
+th{color:var(--mut);font-size:12px}
+td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mono{font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--mono);white-space:pre-wrap;word-break:break-all}
+.lado table td,.lado table th{font-size:11px;padding:3px 4px} .lado td.mono{white-space:nowrap;word-break:normal} .lado td.pic{white-space:normal}
+.lado .json{max-width:560px;background:var(--zona);border:1px solid var(--linha);border-radius:6px;padding:6px 8px}
+.esp{color:var(--bd2)} .regras tr.aplicada td{background:color-mix(in srgb,var(--ac) 16%,transparent);font-weight:600} tr.grp td{background:var(--zona)} tr.fora td{color:var(--mut);font-style:italic} .roxo{color:var(--roxo)}
+.ok{color:var(--ok)} .er{color:var(--er)} .am{color:var(--am)}
+.grande{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpis{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 8px}
+.kpis div{min-width:86px} .kpis small{display:block;color:var(--mut);font-size:11.5px}
+.nota{font-size:12px;color:var(--mut);margin:4px 0}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mono);max-height:180px;overflow:auto;white-space:pre-wrap}
+.barra{height:10px;border-radius:5px;background:var(--linha);overflow:hidden;margin:4px 0}
+.barra div{height:100%;background:var(--ac)}
+/* a coluna do desenho ocupa a altura da tela e fica parada ao rolar: o desenho cresce até onde a tela deixa
+   (os gráficos têm altura fixa); a coluna dos ao vivo cresce com o resultado, como antes */
+main{align-items:start}
+#esq{height:calc(100vh - var(--hdr, 60px) - 24px);position:sticky;top:12px}
+#cartaodiag{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#cartaodiag svg{flex:1 1 0;min-height:0;height:100%}
+@media (max-width:1100px){main{grid-template-columns:1fr} #esq{height:auto;position:static} #cartaodiag svg{flex:none;height:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Placa · painel</h1>
+  <span class="badge" id="modo">…</span>
+  <div class="grupo" id="versoes"><span>versão</span></div>
+  <div style="margin-left:auto;display:flex;gap:6px"><a id="telafila" class="badge" target="_blank" style="display:none">a tela da fila</a>
+    <button id="zerar">zerar tudo</button><button id="tema" title="trocar o tema">☀</button></div>
+</header>
+<main>
+  <div class="col" id="esq">
+    <div class="card" id="cartaodiag"><h2 id="titdiag">O Placa · o que está rodando</h2><svg id="diag" viewBox="62 186 1056 634"></svg><div class="nota" id="contadores"></div></div>
+    <div class="graficos">
+      <div class="card"><h2>A polícia na blitz · p95 por segundo</h2><div class="num" id="npol"></div><svg id="gpol" viewBox="0 0 520 170"></svg></div>
+      <div class="card"><h2 id="tg2">O app no pico do licenciamento</h2><div class="num" id="ng2"></div><svg id="g2" viewBox="0 0 520 170"></svg></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card">
+      <h2>Os ao vivo</h2>
+      <div class="prob"><div class="t">1.5 · O lote às 14h <i>· a conta segue o pico da média de 4 horas</i></div><div class="linha">
+        <button data-a='{"acao":"dia","lote_as":14}'>Lote às 14h</button><button data-a='{"acao":"dia","lote_as":1}'>Lote à 1h</button></div></div>
+      <div class="prob"><div class="t">2.4 · A cópia de leitura <i>· extra: o app lê o que o Db2 tinha segundos atrás</i></div><div class="linha">
+        <button data-a='{"acao":"licenciar_e_ler"}' data-aba="copia">Licenciar pelo mainframe e ler pela cópia</button></div></div>
+      <div class="prob"><div class="t">3.5 · O app fala com o mainframe <i>· o copybook ao lado do JSON</i></div><div class="linha">
+        <button data-a='{"acao":"consultar","placa":"PLA1C21"}'>Consultar os débitos de PLA1C21</button><button data-a='{"acao":"consultar","placa":"PLA9Z99"}'>Uma placa que não existe</button></div></div>
+      <div class="prob"><div class="t">3.6 · O mainframe chama para fora <i>· a vistoria pelo API requester</i></div><div class="linha">
+        <button id="ecv" class="perigo">ECV lenta (8 s)</button><span class="sep"></span><label>timeout do requester</label>
+        <button id="to0" data-a='{"acao":"timeout_requester","ms":0}'>sem</button><button id="to500" data-a='{"acao":"timeout_requester","ms":500}'>500 ms</button>
+        <span class="sep"></span><button data-a='{"acao":"transferencias","n":4}' data-aba="transf">4 transferências</button></div></div>
+      <div class="prob"><div class="t">4.6 · O pico do licenciamento <i>· 20 por segundo, por 30 s</i></div><div class="linha">
+        <button data-a='{"acao":"pico","pela_fila":false}' data-aba="pico">Pico síncrono</button><button data-a='{"acao":"pico","pela_fila":true}' data-aba="pico">Pico pela fila</button>
+        <span class="sep"></span><label>extra</label><button id="cad" class="perigo">Cadastro nacional lento</button>
+        <button data-a='{"acao":"transferencias","n":10}' data-aba="transf">10 transferências</button></div></div>
+      <div class="prob"><div class="t">5.6 · O lote das multas, pelo z/OSMF <i>· a janela termina às 6h</i></div><div class="linha">
+        <button data-a='{"acao":"gravar_arquivo"}' data-aba="lote">1 · Gravar o arquivo</button>
+        <button data-a='{"acao":"submeter","commit":0}' data-aba="lote" data-commit="0">2 · Submeter sem checkpoint</button>
+        <button data-a='{"acao":"submeter","commit":500}' data-aba="lote" data-commit="500">2 · Submeter com checkpoint</button>
+        <button id="restart" data-aba="lote">3 · Recomeçar (RESTART=STEP020)</button>
+        <button id="falha" class="perigo">falha a 70%</button></div></div>
+    </div>
+    <div class="card" style="flex:1 1 auto">
+      <div class="abas" id="abas"><button data-aba="copia">Cópia</button><button data-aba="debito">Débito</button><button data-aba="transf">Transferências</button><button data-aba="pico">Pico</button><button data-aba="lote">Lote</button></div>
+      <div id="resultado"><p class="nota">Os resultados de cada ao vivo aparecem aqui.</p></div>
+    </div>
+    <div class="card"><h2>As chamadas REST</h2><div id="log"></div></div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+// a altura do cabeçalho (ele quebra em duas linhas em telas estreitas), para a coluna do desenho caber na tela
+const medirCabecalho = () => document.documentElement.style.setProperty('--hdr', document.querySelector('header').offsetHeight + 'px');
+addEventListener('resize', medirCabecalho); medirCabecalho();
+let E = null, aba = 'debito', ultimoCommit = 500, ultimaVersaoG2 = 'pico';
+const tema = localStorage.getItem('placa-tema') || 'escuro';
+document.documentElement.dataset.tema = tema;
+$('#tema').onclick = () => { const t = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'; document.documentElement.dataset.tema = t; localStorage.setItem('placa-tema', t); };
+const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+async function acao(a, botao) {
+  if (botao) botao.disabled = true;
+  try {
+    const r = await fetch('/acao', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(a)});
+    const j = await r.json(); if (j.erro) alert(j.erro);
+  } finally { if (botao) botao.disabled = false; }
+  await atualizar();
+}
+// ───────────────────────── as versões dos slides: o desenho mostra só as peças até a versão escolhida
+const VERSOES = {1: 'v1 · os terminais, os arquivos e o lote à 1h', 2: 'v2 · o mapa de integração: a API e a fila',
+  3: 'v3 · o z/OS Connect nos dois sentidos', 4: 'v4 · o MQ: request-reply, expiração e o licenciamento na fila',
+  5: 'v5 · o lote com commit e checkpoint, pelo z/OSMF', 6: 'v6 · o que grava fica no CICS; o que só lê sai'};
+const lerVersao = () => { try { return Math.min(6, Math.max(1, +(localStorage.getItem('placa-versao') || 1))); } catch { return 1; } };
+let V = lerVersao();
+function definirVersao(n) { V = n; try { localStorage.setItem('placa-versao', n); } catch {} document.querySelectorAll('#versoes button').forEach(b => b.classList.toggle('on', +b.dataset.v === V)); if (E) diagrama(); }
+for (let n = 1; n <= 6; n++) { const b = document.createElement('button'); b.textContent = 'v' + n; b.dataset.v = n; b.title = VERSOES[n]; b.onclick = () => definirVersao(n); $('#versoes').append(b); }
+definirVersao(V);
+// cada ao vivo precisa das peças do bloco dele: o botão sobe o desenho até a versão do bloco (nunca desce)
+const subir = n => { if (V < n) definirVersao(n); };
+const VERSAO_DO_AO_VIVO = a => ({dia: 1, licenciar_e_ler: 2, consultar: 3, timeout_requester: 3, transferencias: a.n >= 10 ? 4 : 3, pico: 4, gravar_arquivo: 5, submeter: 5})[a.acao] || 1;
+document.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
+  const a = JSON.parse(b.dataset.a);
+  subir(VERSAO_DO_AO_VIVO(a));
+  if (b.dataset.aba) aba = b.dataset.aba;
+  if (a.acao === 'consultar') aba = 'debito';
+  if (a.acao === 'dia') ultimaVersaoG2 = 'dia';
+  if (a.acao === 'pico') ultimaVersaoG2 = 'pico';
+  if (b.dataset.commit) ultimoCommit = +b.dataset.commit;
+  acao(a, b);
+});
+$('#restart').onclick = e => { subir(5); aba = 'lote'; acao({acao:'submeter', commit: ultimoCommit, restart:true}, e.target); };
+$('#zerar').onclick = e => { ultimaVersaoG2 = 'pico'; acao({acao:'zerar'}, e.target); };
+$('#ecv').onclick = e => (subir(3), acao)({acao:'ecv_lenta', ligar: !(E?.externos?.atraso_da_ecv_ms > 1000)}, e.target);
+$('#cad').onclick = e => (subir(4), acao)({acao:'cadastro_lento', ligar: !(E?.externos?.atraso_do_cadastro_ms > 1000)}, e.target);
+$('#falha').onclick = e => (subir(5), acao)({acao:'falha_no_lote', ligar: !E?.mainframe?.config?.falha_no_lote}, e.target);
+document.querySelectorAll('#abas button').forEach(b => b.onclick = () => { aba = b.dataset.aba; render(); });
+
+// ───────────────────────── o diagrama: o mesmo desenho dos slides v1 a v6 (as posições, as peças e as setas),
+// com o que está rodando dentro das peças
+const POS = {atend: [82, 222, 186, 58], pol: [82, 292, 186, 52], app: [82, 352, 186, 56], copia: [82, 432, 186, 72], orq: [82, 518, 186, 56],
+  arquivos: [82, 596, 186, 78], zcon: [305, 270, 180, 104], zosmf: [305, 505, 180, 66], arq: [305, 592, 180, 82], cics: [510, 222, 270, 118],
+  mq: [510, 366, 190, 78], db2: [735, 440, 150, 120], lote: [510, 596, 250, 78], ecv: [932, 240, 166, 70], cadnac: [932, 366, 166, 78]};
+const NOVOS = {1: [], 2: ['app', 'pol', 'copia', 'zcon', 'mq', 'cadnac'], 3: ['zcon', 'ecv'], 4: ['mq', 'cics'], 5: ['orq', 'zosmf', 'arq', 'lote'], 6: ['cics', 'copia']};
+const NOVO_SEM = ['app', 'pol', 'copia', 'orq'];   // na coluna de fora, só a borda azul (como nos slides)
+const CUSTO = {
+  1: 'O online faz o pico das 11h às 15h; o lote, à 1h, fica no vale da média de 4 horas.',
+  2: 'Cada caminho custa diferente: a API e a fila gastam MSU na hora; a cópia tira a leitura do mainframe; o arquivo fica na noite.',
+  3: 'O app lê da cópia. O JSON do z/OS Connect pode ir para o zIIP, fora da conta; o CICS e o programa continuam nela.',
+  4: 'A fila não diminui o trabalho: espalha o pico e protege as tarefas; a média de 4 horas quase não muda.',
+  5: 'O lote fica à 1h e termina antes das 6h mesmo quando cai: recomeça do checkpoint, não do zero.',
+  6: 'Nada novo soma ao pico de 4 horas: a leitura saiu para a cópia, o pico entrou na fila, o lote ficou na noite.'};
+// as setas de cada versão: [de, para, rótulo, tracejada, saída, chegada], como nos slides
+const SETAS = {
+  1: [['atend', 'cics', '', false, 'right', '0%,25%'], ['arquivos', 'arq', '', false, 'right', 'left'], ['arq', 'lote', '', false, 'right', '0%,50%'],
+      ['cics', 'db2', '', false, '90%,100%', 'top'], ['lote', 'db2', '', false, '90%,0%', '30%,100%']],
+  2: [['pol', 'zcon', '', false, 'right', '0%,46%'], ['app', 'zcon', '', false, 'right', '0%,92%'], ['app', 'copia', '', false, 'bottom', 'top'],
+      ['db2', 'copia', 'cópia (CDC)', true, '0%,30%', 'right'], ['zcon', 'cics', '', false, '100%,25%', '0%,63%'], ['cics', 'mq', '', false, '30%,100%', 'top'],
+      ['mq', 'cadnac', '', false, 'right', 'left']],
+  3: [['cics', 'ecv', 'requester', false, '100%,45%', 'left']],
+  4: [['zcon', 'mq', '', false, '100%,90%', '0%,30%']],
+  5: [['orq', 'zosmf', '', false, 'right', 'left'], ['zosmf', 'lote', '', false, '100%,70%', '0%,15%']],
+  6: []};
+function ancora(id, a) {
+  const [x, y, w, h] = POS[id];
+  const fixo = {right: [x + w, y + h / 2], left: [x, y + h / 2], top: [x + w / 2, y], bottom: [x + w / 2, y + h]}[a];
+  if (fixo) return fixo;
+  const [px, py] = a.split(',').map(v => parseFloat(v) / 100);
+  return [x + w * px, y + h * py];
+}
+function seta(x1, y1, x2, y2, tracejada, rot = '') {
+  let s = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css('--seta')}" stroke-width="1.8" ${tracejada ? 'stroke-dasharray="6 4"' : ''} marker-end="url(#ponta)"/>`;
+  if (rot) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, lw = rot.length * 7 + 14;
+    s += `<rect x="${mx - lw / 2}" y="${my - 11}" width="${lw}" height="20" rx="4" fill="${css('--mf')}" stroke="${css('--bd')}"/>` +
+         `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${css('--mut')}">${rot}</text>`;
+  }
+  return s;
+}
+// uma peça: o retângulo (ou o cilindro, no banco) e as linhas centradas; a primeira em negrito
+const FUNDO = {cliente: '--dcli', sub: '--dsub', porta: '--dporta', db: '--dporta', externo: '--dporta'};
+function forma(id, tipo, borda, largura = 2) {
+  const [x, y, w, h] = POS[id], fundo = css(FUNDO[tipo]), tr = tipo === 'externo' ? 'stroke-dasharray="7 4"' : '';
+  if (tipo === 'db') {
+    const ry = 10;
+    return `<path d="M${x},${y + ry} a${w / 2},${ry} 0 0 1 ${w},0 v${h - 2 * ry} a${w / 2},${ry} 0 0 1 ${-w},0 z" fill="${fundo}" stroke="${borda}" stroke-width="${largura}"/>` +
+           `<path d="M${x},${y + ry} a${w / 2},${ry} 0 0 0 ${w},0" fill="none" stroke="${borda}" stroke-width="${largura}"/>`;
+  }
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${fundo}" stroke="${borda}" stroke-width="${largura}" ${tr}/>`;
+}
+function peca(id, tipo, linhas, borda, cores = []) {
+  const [x, y, w, h] = POS[id];
+  const desce = tipo === 'db' ? 6 : 0, alt = 17, y0 = y + h / 2 - (linhas.length * alt) / 2 + 12 + desce;
+  return forma(id, tipo, borda, borda === css('--ac') ? 2.6 : 2) + linhas.map((l, i) =>
+    `<text x="${x + w / 2}" y="${y0 + i * alt}" text-anchor="middle" font-size="${i ? 12.5 : 14.5}" font-weight="${i ? 400 : 700}" fill="${cores[i] || (i ? css('--mut') : css('--ink'))}">${esc(l)}</text>`).join('');
+}
+function diagrama() {
+  const mf = E?.mainframe, ext = E?.externos;
+  const ink = css('--ink'), mut = css('--mut'), bd = css('--bd2'), novo = css('--ac'), er = css('--er'), am = css('--am'), ok = css('--ok');
+  $('#titdiag').textContent = 'O Placa · o que está rodando · ' + VERSOES[V];
+  const tem = id => (id === 'atend' || id === 'arquivos' || id === 'arq' || id === 'cics' || id === 'db2' || id === 'lote') ||
+    (V >= 2 && ['pol', 'app', 'copia', 'zcon', 'mq', 'cadnac'].includes(id)) || (V >= 3 && id === 'ecv') || (V >= 5 && ['orq', 'zosmf'].includes(id));
+  const borda = id => NOVOS[V].includes(id) ? novo : bd;   // a borda azul marca a peça nova da versão
+  let s = `<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${css('--seta')}"/></marker></defs>`;
+  // as zonas, como nos slides: a de fora tracejada; o z/OS Connect, o MQ, a transferência e o z/OSMF ficam dentro do mainframe
+  const zona = (x, w, rot, fundo, tracejada) => `<rect x="${x}" y="195" width="${w}" height="495" rx="4" fill="${fundo}" stroke="${css('--bd')}" ${tracejada ? 'stroke-dasharray="7 5"' : ''}/>` +
+    `<text x="${x + 10}" y="212" font-size="12" font-weight="700" fill="${mut}" letter-spacing=".04em">${rot}</text>`;
+  s += zona(70, 210, 'FORA DO MAINFRAME', css('--zona'), true) + zona(290, 620, 'O MAINFRAME · z/OS', css('--mf'), false) + zona(920, 190, 'OUTROS SISTEMAS', css('--zona'), false);
+  // a faixa do custo, com a CPU de agora
+  const cpu = mf?.cpu;
+  s += `<rect x="70" y="700" width="1040" height="90" rx="4" fill="${css('--zona')}" stroke="${css('--bd')}"/>` +
+       `<text x="80" y="717" font-size="12" font-weight="700" fill="${mut}" letter-spacing=".04em">O CUSTO · O PICO DE 4 HORAS</text>` +
+       (cpu ? `<text x="1100" y="717" text-anchor="end" font-size="12.5" fill="${mut}">a CPU agora (MSU): online <tspan font-weight="700" fill="${ink}">${cpu.online.toFixed(2)}</tspan> · lote <tspan font-weight="700" fill="${ink}">${cpu.lote.toFixed(2)}</tspan></text>` : '') +
+       `<text x="90" y="750" font-size="15" fill="${ink}">${esc(CUSTO[V])}</text>`;
+  // ── fora do mainframe
+  s += peca('atend', 'cliente', ['Atendentes', 'terminal 3270'], bd);
+  if (tem('pol')) {
+    const pol = E?.policia?.slice(-1)[0];
+    const cor = pol && (pol.p95 > 1000 || pol.erros > 0) ? er : borda('pol');
+    s += peca('pol', 'cliente', ['Polícia na blitz', pol ? `p95 ${Math.round(pol.p95)} ms` : '5 consultas por segundo'], cor);
+  }
+  if (tem('app')) s += peca('app', 'cliente', ['App do cidadão', 'débitos · licenciamento'], borda('app'));
+  if (tem('copia')) {
+    // o CDC de verdade: o quanto a cópia está atrás do Db2 agora (as transações lidas do log que ainda não foram aplicadas)
+    const c = E?.cdc, atras = c?.transacoes_a_caminho > 0;
+    const lag = !c ? 'CDC fora do ar' : c.erro ? 'CDC: esperando o Db2' : atras ? `${c.mudancas_a_caminho} mudança${c.mudancas_a_caminho > 1 ? 's' : ''} · ${(c.atras_ms / 1000).toFixed(1).replace('.', ',')} s atrás` : 'em dia';
+    s += peca('copia', 'db', ['Cópia de leitura', V >= 6 ? 'o que só lê sai' : 'os débitos', lag], borda('copia'), [null, null, !c || c.erro ? er : atras ? am : ok]);
+  }
+  if (tem('orq')) s += peca('orq', 'cliente', ['Orquestrador', 'do lote'], borda('orq'));
+  s += peca('arquivos', 'cliente', ['600 prefeituras', 'e os bancos · arquivos'], bd);
+  // ── o mainframe: as entradas
+  if (tem('zcon')) s += peca('zcon', 'porta', V >= 3 ? ['z/OS Connect', 'provider', 'JSON ↔ copybook'] : ['API', 'sobre o programa'], borda('zcon'));
+  if (tem('zosmf')) s += peca('zosmf', 'porta', ['z/OSMF', 'jobs e data sets'], borda('zosmf'));
+  s += peca('arq', 'porta', V >= 5 ? ['Arquivo', 'header e trailer'] : ['Transferência', 'de arquivo'], borda('arq'));
+  // o CICS, com as tarefas ocupadas pela transação que roda nelas
+  {
+    const [x, y, w, h] = POS.cics, esperando = mf?.na_fila_do_cics ?? 0;
+    const tit = V >= 6 ? 'CICS · o que grava fica' : V >= 4 ? 'CICS · 2 tarefas leem a fila' : 'CICS · as transações';
+    s += forma('cics', 'sub', esperando > 0 ? er : borda('cics'), NOVOS[V].includes('cics') ? 2.6 : 2) +
+         `<text x="${x + 10}" y="${y + 20}" font-size="14.5" font-weight="700" fill="${ink}">${tit}</text>` +
+         `<text x="${x + w - 10}" y="${y + 35}" text-anchor="end" font-size="11.5" fill="${esperando > 0 ? er : mut}">esperando uma tarefa: ${mf ? esperando : '–'}</text>`;
+    const corTran = {POL1: ok, LIC1: am, TRF1: er, DEB1: css('--txt'), TRF2: css('--roxo')};
+    (mf?.tarefas || [null, null, null, null]).forEach((t, i) => {
+      const tx = x + 10 + i * 64;
+      s += `<rect x="${tx}" y="${y + 42}" width="58" height="66" rx="6" fill="${t ? corTran[t] || novo : css('--linha')}" opacity="${t ? .88 : 1}"/>` +
+           `<text x="${tx + 29}" y="${y + 80}" text-anchor="middle" font-size="13" font-weight="700" fill="${t ? '#fff' : mut}">${t || 'livre'}</text>`;
+    });
+  }
+  // a fila: o IBM MQ, com as filas do Placa
+  if (tem('mq')) {
+    const [x, y, w] = POS.mq, f = mf?.filas || {};
+    const filas = [['CADNAC.PEDIDO', f['CADNAC.PEDIDO']], ['PLACA.CADNAC.RESPOSTA', f['PLACA.CADNAC.RESPOSTA']]];
+    if (V >= 4) filas.push(['PLACA.LICENCIAMENTO', f['PLACA.LICENCIAMENTO']]);
+    const cheia = filas.some(([, n]) => n > 0);
+    s += forma('mq', 'sub', cheia ? am : borda('mq'), NOVOS[V].includes('mq') ? 2.6 : 2) +
+         `<text x="${x + 10}" y="${y + 19}" font-size="14.5" font-weight="700" fill="${ink}">${V >= 4 ? 'IBM MQ · request-reply' : 'Fila (MQ)'}</text>`;
+    filas.forEach(([nome, n], i) => {
+      const cor = n > 0 ? am : mut;
+      s += `<text x="${x + 10}" y="${y + 38 + i * 15}" font-size="11" fill="${cor}">${nome}</text>` +
+           `<text x="${x + w - 10}" y="${y + 38 + i * 15}" text-anchor="end" font-size="11.5" font-weight="700" fill="${cor}">${n ?? '–'}</text>`;
+    });
+  }
+  // o Db2
+  {
+    const presas = mf?.lote?.linhas_presas || 0;
+    s += peca('db2', 'db', presas ? ['Db2', `${presas} linhas`, 'presas pelo lote'] : ['Db2', 'veículos,', 'multas'], presas > 300 ? er : bd, presas > 300 ? [null, er, er] : []);
+  }
+  // o lote: o job, a barra e a hora (a janela termina às 6h)
+  {
+    const [x, y, w] = POS.lote, l = mf?.lote, job = mf?.job, pct = l?.total ? l.processados / l.total : 0;
+    const abend = job?.retcode?.startsWith('ABEND');
+    s += forma('lote', 'sub', abend ? er : l?.rodando ? am : borda('lote'), NOVOS[V].includes('lote') ? 2.6 : 2) +
+         `<text x="${x + 10}" y="${y + 19}" font-size="14.5" font-weight="700" fill="${ink}">${V >= 5 ? 'Lote MULTAS · à 1h' : 'Lote MULTAS · JCL, à 1h'}</text>` +
+         (V >= 5 ? `<text x="${x + 10}" y="${y + 35}" font-size="12" fill="${mut}">commit a cada 500 · checkpoint</text>` : '') +
+         `<text x="${x + 10}" y="${y + 55}" font-size="12" fill="${abend ? er : mut}">${esc(job ? (job.retcode || job.status + (job.passo ? ' · ' + job.passo : '')) : 'nenhum job')}</text>` +
+         `<text x="${x + w - 10}" y="${y + 55}" text-anchor="end" font-size="14" font-weight="700" fill="${l?.estourou ? er : ink}">${l?.hora || '01:00'} <tspan font-size="11.5" font-weight="400" fill="${mut}">(até 6h)</tspan></text>` +
+         `<rect x="${x + 10}" y="${y + 62}" width="${w - 20}" height="8" rx="4" fill="${css('--linha')}"/><rect x="${x + 10}" y="${y + 62}" width="${(w - 20) * pct}" height="8" rx="4" fill="${novo}"/>`;
+  }
+  // ── os outros sistemas
+  if (tem('ecv')) {
+    const lenta = ext?.atraso_da_ecv_ms > 1000;
+    s += peca('ecv', 'externo', ['Vistoria (ECV)', 'API de fora, com timeout', ext ? `responde em ${ext.atraso_da_ecv_ms} ms` : ''], lenta ? er : borda('ecv'), [null, null, lenta ? er : null]);
+  }
+  if (tem('cadnac')) {
+    const lento = ext?.atraso_do_cadastro_ms > 1000;
+    s += peca('cadnac', 'externo', ['Cadastro nacional', 'só por mensagens', ext ? `responde em ${ext.atraso_do_cadastro_ms} ms` : ''], lento ? er : borda('cadnac'), [null, null, lento ? er : null]);
+  }
+  // ── as marcas NOVO e as setas
+  for (const id of NOVOS[V]) if (!NOVO_SEM.includes(id)) {
+    const [x, y, w, h] = POS[id];
+    s += `<text x="${x}" y="${id === 'zcon' ? y + h + 15 : y - 5}" font-size="11.5" font-weight="700" fill="${novo}">NOVO</text>`;
+  }
+  for (let n = 1; n <= V; n++) for (const [a, b, rot, tr, sa, ch] of SETAS[n]) {
+    const [x1, y1] = ancora(a, sa), [x2, y2] = ancora(b, ch);
+    s += seta(x1, y1, x2, y2, tr, rot);
+  }
+  s += `<text x="70" y="812" font-size="12.5" fill="${mut}">── chamada ou mensagem · - - - cópia de dados · borda azul: a peça nova · borda vermelha: o problema do momento · caixa cinza: quem usa o sistema</text>`;
+  $('#diag').innerHTML = s;
+  const k = mf?.contadores || {};
+  const c = [];
+  if (V >= 4) c.push(`licenciamentos: ${k.licenciamentos ?? 0} · pela fila: ${k.licenciamentos_da_fila ?? 0} · vencidas na fila (expiração): ${mf?.expiradas ?? 0}`);
+  if (V >= 2) c.push(`transferências: enviadas ${k.transferencias_enviadas ?? 0} · concluídas ${k.transferencias_concluidas ?? 0}` + (V >= 3 ? ` · sem vistoria ${k.transferencias_sem_vistoria ?? 0}` : ''));
+  if (V >= 4) c.push(`sem resposta do cadastro ${k.transferencias_sem_resposta ?? 0} · respostas órfãs ${k.respostas_orfas ?? 0}`);
+  $('#contadores').textContent = c.join('   ·   ');
+}
+
+// ───────────────────────── os gráficos
+function grafico(svg, pontos, opcoes) {
+  const W = 520, H = 170, x0 = 46, y0 = 12, w = W - x0 - 10, h = H - y0 - 26;
+  const max = Math.max(opcoes.min || 0, ...pontos.map(p => p.v || 0)) * 1.1 || 1;
+  const n = opcoes.n || 60;
+  const X = i => x0 + i * w / (n - 1), Y = v => y0 + h - v / max * h;
+  let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${css('--bd')}"/>`;
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; s += `<text x="${x0 - 4}" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="${css('--mut')}">${opcoes.fmt ? opcoes.fmt(v) : Math.round(v)}</text>`; }
+  if (opcoes.limite != null && opcoes.limite < max) s += `<line x1="${x0}" x2="${x0 + w}" y1="${Y(opcoes.limite)}" y2="${Y(opcoes.limite)}" stroke="${css('--er')}" stroke-dasharray="6 4"/><text x="${x0 + w - 4}" y="${Y(opcoes.limite) - 4}" text-anchor="end" font-size="11" fill="${css('--er')}">${opcoes.rotuloLimite}</text>`;
+  if (opcoes.barras) pontos.forEach((p, i) => { s += `<rect x="${X(i) - w / n / 2 + 1}" y="${Y(p.v)}" width="${w / n - 2}" height="${y0 + h - Y(p.v)}" fill="${p.cor || css('--ac')}" opacity=".75"/>`; });
+  const linha = (vals, cor) => { const pts = vals.map((v, i) => v == null ? null : `${X(i)},${Y(v)}`).filter(Boolean).join(' '); return `<polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2"/>`; };
+  if (!opcoes.barras) s += linha(pontos.map(p => p.v), css('--ac'));
+  if (opcoes.linha2) s += linha(opcoes.linha2, opcoes.cor2 || css('--roxo'));
+  pontos.forEach((p, i) => { if (p.erro) s += `<circle cx="${X(i)}" cy="${y0 + h - 4}" r="3" fill="${css('--er')}"/>`; });
+  if (opcoes.eixo) opcoes.eixo.forEach((t, i) => { if (t != null) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${css('--mut')}">${t}</text>`; });
+  svg.innerHTML = s;
+}
+function graficos() {
+  const p = (E?.policia || []).slice(-60);
+  const pad = Array(Math.max(0, 60 - p.length)).fill({p95: null});
+  const serie = pad.concat(p).map(x => ({v: x.p95, erro: x.erros > 0}));
+  grafico($('#gpol'), serie, {min: 1200, limite: 1000, rotuloLimite: 'meta: 1 s', fmt: v => v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'});
+  const r = E?.policia_resumo, ult = p.slice(-1)[0];
+  $('#npol').innerHTML = `agora: <b>${ult ? Math.round(ult.p95) + ' ms' : '–'}</b> · acima de 1 s: <b>${r?.acima_de_1s ?? 0}</b> · falhas: <b>${r?.erros ?? 0}</b> de ${r?.total ?? 0} <span class="er">● falha (−911 ou tempo esgotado)</span>`;
+  if (ultimaVersaoG2 === 'dia' && E?.dia) {
+    const d = E.dia;
+    $('#tg2').textContent = `O dia do mainframe · o lote às ${d.lote_as}h`;
+    const lote = h => ((h - d.lote_as) % 24 + 24) % 24 < 4;
+    grafico($('#g2'), d.hora.map((v, h) => ({v, cor: lote(h) ? css('--am') : css('--ac')})), {n: 24, barras: true, min: 600, linha2: d.r4ha, eixo: d.hora.map((_, h) => h % 3 === 0 ? h + 'h' : null)});
+    $('#ng2').innerHTML = `pico da média de 4 h (R4HA): <b>${Math.round(d.pico)} MSU</b>, às ${d.hora_do_pico}h · com o lote à 1h: <b>${Math.round(d.pico_com_lote_a_noite)}</b> · <span style="color:${css('--am')}">■ lote</span> <span style="color:${css('--roxo')}">— R4HA</span> · ilustrativo`;
+  } else {
+    const a = (E?.pico?.app || []).slice(-60);
+    const padA = Array(Math.max(0, 60 - a.length)).fill({p95: null});
+    $('#tg2').textContent = `O app no pico do licenciamento${E?.pico?.modo ? ' · ' + E.pico.modo : ''}`;
+    grafico($('#g2'), padA.concat(a).map(x => ({v: x.p95, erro: x.erros > 0})), {min: 500, fmt: v => v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms'});
+    const pk = E?.pico;
+    $('#ng2').innerHTML = `pedidos: <b>${pk?.enviados ?? 0}</b> · falhas: <b>${pk?.erros ?? 0}</b> · na fila: <b>${E?.mainframe?.filas?.['PLACA.LICENCIAMENTO'] ?? '–'}</b> · o tempo que o app espera (p95)`;
+  }
+}
+
+// ───────────────────────── o resultado de cada ao vivo
+function rCopia() {
+  const c = E?.cdc, k = E?.copia;
+  if (!c) return '<p class="nota">O CDC ainda não respondeu (ele sobe depois do mainframe e faz a carga inicial da cópia).</p>';
+  const seg = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+  let s = `<div class="kpis"><div><small>o atraso do CDC</small><span class="grande">${seg(c.atraso_configurado_ms)}</span></div>
+    <div><small>a caminho da cópia</small><span class="grande ${c.transacoes_a_caminho ? 'am' : 'ok'}">${c.transacoes_a_caminho}</span> <small>transações · ${c.mudancas_a_caminho} mudanças</small></div>
+    <div><small>a cópia está atrás</small><span class="grande ${c.atras_ms ? 'am' : 'ok'}">${seg(c.atras_ms)}</span></div>
+    <div><small>aplicadas na cópia</small><span class="grande">${c.transacoes_aplicadas}</span> <small>transações · ${c.mudancas_aplicadas} mudanças</small></div></div>
+    <p class="nota">O CDC lê o log: ${esc(c.origem)}${c.erro ? ` · <span class="er">${esc(c.erro)}</span>` : ''}</p>`;
+  if (!k) return s + '<p class="nota">Clique em <b>Licenciar pelo mainframe e ler pela cópia</b>: o app licencia uma placa atrasada (LIC1, pelo z/OS Connect) e lê o licenciamento pela cópia até ela mostrar 2026.</p>';
+  s += `<p><b>${esc(k.placa)}</b> · licenciada até:</p><table><tr><th>s</th><th>onde</th><th>o que aconteceu</th><th>licenciada até</th></tr>` +
+    k.passos.map(p => `<tr><td class="r">${esc(p.s)}</td><td>${esc(p.onde)}</td><td>${esc(p.oque)}</td><td class="r ${p.ano === 2026 ? 'ok' : 'am'}"><b>${p.ano ?? '–'}</b></td></tr>`).join('') + '</table>';
+  s += k.terminou ? `<p class="nota">${k.chegou_em ? `A cópia chegou <b>${esc(k.chegou_em)} s</b> depois do começo. Até lá, o app mostrava o licenciamento de antes: o dado de segundos atrás.` : 'A cópia não chegou em 15 s: veja o erro do CDC acima.'} A escrita foi ao mainframe; a leitura, à cópia, fora do CICS (não ocupa tarefa nem MSU).</p>`
+    : '<p class="nota">Lendo pela cópia a cada 0,25 s…</p>';
+  return s;
+}
+function rDebito() {
+  const c = E?.consulta;
+  if (!c) return '<p class="nota">Clique em <b>Consultar os débitos de PLA1C21</b>: a chamada do app (o JSON) ao lado da COMMAREA da DEB1, campo a campo.</p>';
+  const valor = v => { const m = /^(.*?)( *)(')$/.exec(v); return m && m[2] ? `${esc(m[1])}'<span class="esp"> +${m[2].length} esp.</span>` : esc(v); };
+  const linhas = c.linhas.map(l => {
+    const nome = (l.nivel ? '&nbsp;&nbsp;&nbsp;&nbsp;' : '') + esc(l.campo);
+    if (l.tipo === 'grupo') return `<tr class="grp"><td class="mono"><b>${nome}</b></td><td></td><td></td><td class="mono">${esc(l.json)}</td></tr>`;
+    if (l.tipo === 'fora') return `<tr class="fora"><td class="mono">${nome}</td><td></td><td>${esc(l.cobol)}</td><td>${esc(l.json)}</td></tr>`;
+    const especial = l.tipo === 'retorno' || l.tipo === 'pedido';
+    return `<tr><td class="mono">${nome}</td><td class="mono pic">${esc(l.pic)}</td><td class="mono">${valor(l.cobol)}</td><td class="${especial ? 'roxo' : 'mono ok'}">${esc(l.json)}</td></tr>`;
+  }).join('');
+  return `<p><b>O app chama:</b> <span class="mono">GET ${esc(c.caminho)}</span> → <b class="${c.status_json === 200 ? 'ok' : 'er'}">${c.status_json}</b> (${c.ms} ms) · o z/OS Connect monta a COMMAREA, o CICS roda a DEB1, e a resposta volta em JSON</p>
+    <div class="lado">
+      <div><table><tr><th>no copybook (a COMMAREA da DEB1)</th><th>PIC</th><th>como o programa deixou</th><th>no JSON</th></tr>${linhas}</table>
+        <p class="nota">O nome é o que o mapeamento escolhe (DEB1-RENAVAM → renavam); o texto perde os espaços do fim; o número perde os zeros à esquerda; o S9(7)V99 vira decimal com sinal (-87.3); a lista só tem os débitos que valem, até 5.</p>
+        <p style="margin-top:8px"><b>As regras de resposta da API</b> (no z/OS Connect, avaliadas em ordem): o DEB1-RETORNO é um código de negócio do programa, que não sabe de HTTP; quem decide o status é a API.</p>
+        <table class="regras"><tr><th>se</th><th>status</th><th>o corpo</th></tr>${(c.regras || []).map(r => `<tr class="${r.aplicada ? 'aplicada' : ''}"><td class="mono">${esc(r.condicao)}</td><td class="r"><b>${r.status}</b></td><td>${esc(r.corpo)}</td></tr>`).join('')}</table>
+        ${c.total ? `<p>O app soma a lista: <b>R$ ${esc(c.total)}</b> (o crédito já vem negativo).</p>` : ''}</div>
+      <div style="margin-top:8px"><p><b>A resposta da API</b> (HTTP ${c.status_json}${c.status_json === 200 ? ': os campos, mapeados do copybook' : ': o texto fixo que a regra define; não vem da COMMAREA'}):</p><div class="mono json">${esc(c.json || '')}</div></div>
+    </div>`;
+}
+function rTransf() {
+  const t = E?.mainframe?.transferencias || [], k = E?.mainframe?.contadores || {};
+  return `<div class="kpis"><div><small>enviadas ao cadastro</small><span class="grande">${k.transferencias_enviadas || 0}</span></div><div><small>concluídas</small><span class="grande ok">${k.transferencias_concluidas || 0}</span></div>
+    <div><small>sem vistoria (timeout)</small><span class="grande am">${k.transferencias_sem_vistoria || 0}</span></div><div><small>sem resposta: reenviar</small><span class="grande er">${k.transferencias_sem_resposta || 0}</span></div>
+    <div><small>respostas órfãs</small><span class="grande er">${k.respostas_orfas || 0}</span></div><div><small>pedidos vencidos na fila</small><span class="grande er">${E?.mainframe?.expiradas ?? 0}</span></div></div>
+    <table><tr><th>placa</th><th>situação</th><th>laudo</th><th>CorrelId</th></tr>${t.map(x => `<tr><td>${esc(x.placa)}</td><td>${esc(x.situacao)}</td><td>${esc(x.laudo || '')}</td><td class="mono">${esc(x.correl_id || '')}</td></tr>`).join('')}</table>
+    <p class="nota">O timeout do requester: <b>${E?.mainframe?.config?.timeout_do_requester_ms ? E.mainframe.config.timeout_do_requester_ms + ' ms' : 'sem'}</b>. A transferência espera o cadastro nacional por ${(E?.mainframe?.config?.expiracao_ms || 4000) / 1000} s, e o pedido vale o mesmo tempo na fila.</p>`;
+}
+function rPico() {
+  const pk = E?.pico, mf = E?.mainframe, ult = (E?.policia || []).slice(-1)[0];
+  return `<div class="kpis"><div><small>modo</small><span class="grande">${esc(pk?.modo || '–')}</span></div><div><small>pedidos enviados</small><span class="grande">${pk?.enviados ?? 0}</span></div>
+    <div><small>falhas no app</small><span class="grande ${pk?.erros ? 'er' : ''}">${pk?.erros ?? 0}</span></div><div><small>na fila</small><span class="grande am">${mf?.filas?.['PLACA.LICENCIAMENTO'] ?? '–'}</span></div>
+    <div><small>licenciados</small><span class="grande ok">${mf?.contadores?.licenciamentos ?? 0}</span></div><div><small>esperando tarefa no CICS</small><span class="grande ${mf?.na_fila_do_cics > 0 ? 'er' : ''}">${mf?.na_fila_do_cics ?? 0}</span></div>
+    <div><small>a polícia agora (p95)</small><span class="grande ${ult?.p95 > 1000 ? 'er' : 'ok'}">${ult ? Math.round(ult.p95) + ' ms' : '–'}</span></div></div>
+    <p class="nota">Síncrono: cada pedido ocupa uma das 4 tarefas do CICS por ~250 ms (cabem ~16 por segundo; chegam 20), e a polícia espera na mesma fila. Pela fila: a API só entrega a mensagem (202); 2 leitores levam os pedidos ao CICS, e sobram 2 tarefas.</p>`;
+}
+function rLote() {
+  const r = E?.lote, l = E?.mainframe?.lote, job = E?.mainframe?.job;
+  const pct = l?.total ? Math.round(100 * l.processados / l.total) : 0;
+  let s = `<div class="kpis"><div><small>a hora (simulada)</small><span class="grande ${l?.estourou ? 'er' : ''}">${l?.hora || '–'}</span></div>
+    <div><small>o job</small><span class="grande">${esc(job ? job.id : '–')}</span></div><div><small>retcode</small><span class="grande ${job?.retcode?.startsWith('ABEND') ? 'er' : 'ok'}">${esc(job?.retcode || job?.status || '–')}</span></div>
+    <div><small>registros</small><span class="grande">${l?.processados ?? 0}</span> <small>de ${l?.total ?? 0}</small></div><div><small>commits</small><span class="grande">${l?.commits ?? 0}</span></div>
+    <div><small>linhas presas agora</small><span class="grande ${l?.linhas_presas > 300 ? 'er' : ''}">${l?.linhas_presas ?? 0}</span></div></div>
+    <div class="barra"><div style="width:${pct}%"></div></div><p class="nota">${esc(l?.modo || '')}${l?.recomecou_depois_de ? ' · recomeçou depois do registro ' + l.recomecou_depois_de : ''} · a falha a 70%: <b>${E?.mainframe?.config?.falha_no_lote ? 'armada' : 'desarmada'}</b></p>`;
+  if (r) {
+    s += `<p><b>O JCL</b> (PUT /zosmf/restjobs/jobs)</p><div class="mono">${esc(r.jcl)}</div>`;
+    (r.spool || []).forEach(x => { s += `<p><b>${esc(x.ddname)}</b> · ${esc(x.stepname)}</p><div class="mono">${esc(x.texto)}</div>`; });
+  }
+  return s;
+}
+function render() {
+  document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
+  $('#resultado').innerHTML = {copia: rCopia, debito: rDebito, transf: rTransf, pico: rPico, lote: rLote}[aba]();
+}
+
+async function atualizar() {
+  try { E = await (await fetch('/estado')).json(); } catch { return; }
+  $('#modo').textContent = E.modo === 'Docker' ? 'Docker' : 'plano B · tudo em memória';
+  if (E.tela_da_fila) { $('#telafila').style.display = ''; $('#telafila').href = E.tela_da_fila; }
+  $('#ecv').classList.toggle('on', E.externos?.atraso_da_ecv_ms > 1000);
+  $('#cad').classList.toggle('on', E.externos?.atraso_do_cadastro_ms > 1000);
+  $('#falha').classList.toggle('on', !!E.mainframe?.config?.falha_no_lote);
+  const to = E.mainframe?.config?.timeout_do_requester_ms;
+  $('#to0').classList.toggle('on', to === 0); $('#to500').classList.toggle('on', to === 500);
+  diagrama(); graficos(); render();
+  $('#log').textContent = (E.log || []).slice().reverse().join('\n');
+}
+setInterval(atualizar, 700);
+atualizar();
+</script>
+</body>
+</html>
